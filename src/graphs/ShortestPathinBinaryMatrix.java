@@ -20,7 +20,7 @@ public class ShortestPathinBinaryMatrix {
                 int[] node = q.poll();
                 int r = node[0];
                 int c = node[1];
-                if (r == n - 1 && c == n - 1)
+                if (r == n - 1 && c == m - 1)
                     return len;
                 for (int[] d : dir) {
                     int row = r + d[0];
