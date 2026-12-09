@@ -1,42 +1,43 @@
 package dp;
 
 public class BestTimetoBuyandSellStockwithCooldown {
-    Integer[][] memo;
-
     public int maxProfit(int[] prices) {
         int n = prices.length;
-
-        // memo = new Integer[n][2];
-        // return dfs(0, 1, prices);
-
+        // int[][] dp = new int[n][2];
+        // for(int i=0; i<n; i++) {
+        // Arrays.fill(dp[i], -1);
+        // }
+        // return f(0, 1, prices, n, dp);
         int[][] dp = new int[n + 2][2];
-
         for (int i = n - 1; i >= 0; i--) {
-            dp[i][0] = Math.max(-prices[i] + dp[i + 1][1], dp[i + 1][0]);
+            for (int buy = 0; buy <= 1; buy++) {
+                int profit = 0;
+                if (buy == 1) {
+                    profit = Math.max(-prices[i] + dp[i + 1][0], dp[i + 1][1]);
+                } else {
+                    profit = Math.max(prices[i] + dp[i + 2][1], dp[i + 1][0]);
+                }
 
-            dp[i][1] = Math.max(prices[i] + dp[i + 2][0], dp[i + 1][1]);
+                dp[i][buy] = profit;
+            }
         }
-
-        return dp[0][0];
+        return dp[0][1];
     }
 
-    public int dfs(int day, int buying, int[] prices) {
-        if (day >= prices.length)
+    public int f(int i, int buy, int[] prices, int n, int[][] dp) {
+        if (i >= n)
             return 0;
 
-        if (memo[day][buying] != null)
-            return memo[day][buying];
+        if (dp[i][buy] != -1)
+            return dp[i][buy];
 
-        if (buying == 1) {
-            int buy = -prices[day] + dfs(day + 1, 0, prices);
-            int cooldown = dfs(day + 1, 1, prices);
-            memo[day][buying] = Math.max(buy, cooldown);
+        int profit = 0;
+        if (buy == 1) {
+            profit = Math.max(-prices[i] + f(i + 1, 0, prices, n, dp), f(i + 1, 1, prices, n, dp));
         } else {
-            int sell = prices[day] + dfs(day + 2, 1, prices);
-            int cooldown = dfs(day + 1, 0, prices);
-            memo[day][buying] = Math.max(sell, cooldown);
+            profit = Math.max(prices[i] + f(i + 2, 1, prices, n, dp), f(i + 1, 0, prices, n, dp));
         }
 
-        return memo[day][buying];
+        return dp[i][buy] = profit;
     }
 }
